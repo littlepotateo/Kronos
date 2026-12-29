@@ -1,4 +1,6 @@
-# XAUUSD 15-minute fine-tuning. Run from the finetune_csv directory:
+# XAUUSD 15-minute fine-tuning. One command does everything in its own virtual environment:
+#   python finetune_csv/run_xauusd.py path/to/mt5_export.csv
+# Or step by step, from the finetune_csv directory:
 #   python prepare_xauusd.py data/xauusd_mt5.csv data/xauusd_m15.csv
 #   python train_sequential.py --config configs/config_xauusd_m15.yaml
 #   python evaluate_forecast.py --config configs/config_xauusd_m15.yaml
