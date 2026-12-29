@@ -1,0 +1,67 @@
+# XAUUSD 15-minute fine-tuning. Run from the finetune_csv directory:
+#   python prepare_xauusd.py data/xauusd_mt5.csv data/xauusd_m15.csv
+#   python train_sequential.py --config configs/config_xauusd_m15.yaml
+#   python evaluate_forecast.py --config configs/config_xauusd_m15.yaml
+
+data:
+  data_path: "./data/xauusd_m15.csv"
+  lookback_window: 400   # lookback + predict must fit in max_context
+  predict_window: 48     # 48 M15 bars = 12 trading hours
+  max_context: 512
+  clip: 5.0
+  # dataset split ratio
+  train_ratio: 0.75
+  val_ratio: 0.10
+  test_ratio: 0.15       # not used in training, scored by evaluate_forecast.py
+
+training:
+  # control the training epochs of tokenizer and basemodel
+  tokenizer_epochs: 10
+  basemodel_epochs: 10
+  batch_size: 32
+  log_interval: 50
+  num_workers: 6
+  seed: 42
+  
+  tokenizer_learning_rate: 0.0002
+  predictor_learning_rate: 0.000001
+  
+  adam_beta1: 0.9
+  adam_beta2: 0.95
+  adam_weight_decay: 0.1
+  
+  # gradient accumulation steps for tokenizer training
+  accumulation_steps: 1
+
+# model path configuration
+model_paths:
+  # Hugging Face ids or local folders
+  pretrained_tokenizer: "NeoQuasar/Kronos-Tokenizer-base"
+  pretrained_predictor: "NeoQuasar/Kronos-small"
+
+  exp_name: "xauusd_m15"
+  base_path: "./finetuned"
+
+  # empty: generated from base_path and exp_name
+  base_save_path: ""
+  finetuned_tokenizer: ""
+
+  tokenizer_save_name: "tokenizer"
+  basemodel_save_name: "basemodel"
+
+experiment:
+  name: "kronos_xauusd_finetune"
+  description: "Fine-tune Kronos on XAUUSD M15 candles"
+  use_comet: false
+  
+  # control the training phase
+  train_tokenizer: true
+  train_basemodel: true
+  
+  # if true, skip the existing model training
+  skip_existing: false
+
+# device configuration
+device:
+  use_cuda: true
+  device_id: 0
